@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package fitness.training.v1;
+
+option go_package = "github.com/Pengu1no/fitness/api/proto/gen;proto";
+
+service WorkoutService {
+  rpc CompleteSet(CompleteSetRequest) returns (CompleteSetResponse);
+}
+
+message CompleteSetRequest {
+  string command_id = 1;
+  string workout_id = 2;
+  string exercise_id = 3;
+
+  int32 repetitions = 4;
+  Weight weight = 5;
+  optional int32 rir = 6;
+}
+
+message Weight {
+  double value = 1;
+  WeightUnit unit = 2;
+}
+
+enum WeightUnit {
+  WEIGHT_UNIT_UNSPECIFIED = 0;
+  WEIGHT_UNIT_KG = 1;
+  WEIGHT_UNIT_LB = 2;
+}
+
+message CompleteSetResponse {}
