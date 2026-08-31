@@ -11,13 +11,13 @@ import (
 )
 
 type WorkoutRepository struct {
-	mu       sync.RWMutex
-	workouts map[uuid.UUID]*domain.Workout
+	mu     sync.RWMutex
+	events map[uuid.UUID][]domain.Event
 }
 
 func NewWorkoutRepository() *WorkoutRepository {
 	return &WorkoutRepository{
-		workouts: make(map[uuid.UUID]*domain.Workout),
+		events: make(map[uuid.UUID][]domain.Event),
 	}
 }
 
@@ -34,9 +34,14 @@ func (r *WorkoutRepository) Get(
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 
-	workout, ok := r.workouts[id]
+	events, ok := r.events[id]
 	if !ok {
 		return nil, fmt.Errorf("workout %s not found", id.String())
+	}
+
+	workout := domain.NewEmptyWorkout(id)
+	for _, event := range events {
+		workout.Apply(event)
 	}
 
 	return workout, nil
@@ -55,7 +60,12 @@ func (r *WorkoutRepository) Save(
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
-	r.workouts[workout.ID] = workout
+	r.events[workout.ID] = append(
+		r.events[workout.ID],
+		workout.PendingEvents()...,
+	)
+
+	workout.ClearPendingEvents()
 
 	return nil
 }

@@ -20,17 +20,20 @@ type Workout struct {
 
 	Sets []Set
 
-	pendingEvents []any
+	pendingEvents []Event
 }
 
 func NewWorkout(id uuid.UUID, startedAt time.Time) *Workout {
-	return &Workout{
-		ID:            id,
-		Status:        WorkoutActive,
-		StartedAt:     startedAt,
-		Sets:          make([]Set, 0),
-		pendingEvents: make([]any, 0),
+	w := NewEmptyWorkout(id)
+	evt := WorkoutStarted{
+		ID:        newEventID(),
+		WorkoutID: id,
+		timestamp: startedAt,
 	}
+	w.Apply(evt)
+	w.pendingEvents = append(w.pendingEvents, evt)
+
+	return w
 }
 
 func (w *Workout) CompleteSet(
@@ -50,7 +53,7 @@ func (w *Workout) CompleteSet(
 	}
 
 	event := SetCompleted{
-		EventID:   newEventID(),
+		ID:        newEventID(),
 		WorkoutID: w.ID,
 		Set: Set{
 			ID:          setID,
@@ -60,18 +63,38 @@ func (w *Workout) CompleteSet(
 			RIR:         rir,
 			CompletedAt: now,
 		},
-		OccurredAt: now,
+		timestamp: now,
 	}
 
-	w.apply(event)
+	w.Apply(event)
 	w.pendingEvents = append(w.pendingEvents, event)
 
 	return nil
 }
 
-func (w *Workout) apply(event any) {
+func (w *Workout) Apply(event Event) {
 	switch e := event.(type) {
+	case WorkoutStarted:
+		w.StartedAt = e.timestamp
+		w.Status = WorkoutActive
+
 	case SetCompleted:
 		w.Sets = append(w.Sets, e.Set)
 	}
+}
+
+func (w *Workout) PendingEvents() []Event {
+	return w.pendingEvents
+}
+
+func NewEmptyWorkout(id uuid.UUID) *Workout {
+	return &Workout{
+		ID:            id,
+		Sets:          make([]Set, 0),
+		pendingEvents: make([]Event, 0),
+	}
+}
+
+func (w *Workout) ClearPendingEvents() {
+	w.pendingEvents = w.pendingEvents[:0]
 }
