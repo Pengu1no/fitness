@@ -19,9 +19,10 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	WorkoutService_CompleteSet_FullMethodName  = "/fitness.training.v1.WorkoutService/CompleteSet"
-	WorkoutService_GetWorkout_FullMethodName   = "/fitness.training.v1.WorkoutService/GetWorkout"
-	WorkoutService_StartWorkout_FullMethodName = "/fitness.training.v1.WorkoutService/StartWorkout"
+	WorkoutService_CompleteSet_FullMethodName   = "/fitness.training.v1.WorkoutService/CompleteSet"
+	WorkoutService_GetWorkout_FullMethodName    = "/fitness.training.v1.WorkoutService/GetWorkout"
+	WorkoutService_StartWorkout_FullMethodName  = "/fitness.training.v1.WorkoutService/StartWorkout"
+	WorkoutService_FinishWorkout_FullMethodName = "/fitness.training.v1.WorkoutService/FinishWorkout"
 )
 
 // WorkoutServiceClient is the client API for WorkoutService service.
@@ -31,6 +32,7 @@ type WorkoutServiceClient interface {
 	CompleteSet(ctx context.Context, in *CompleteSetRequest, opts ...grpc.CallOption) (*CompleteSetResponse, error)
 	GetWorkout(ctx context.Context, in *GetWorkoutRequest, opts ...grpc.CallOption) (*WorkoutFullData, error)
 	StartWorkout(ctx context.Context, in *StartWorkoutRequest, opts ...grpc.CallOption) (*WorkoutFullData, error)
+	FinishWorkout(ctx context.Context, in *FinishWorkoutRequest, opts ...grpc.CallOption) (*WorkoutFullData, error)
 }
 
 type workoutServiceClient struct {
@@ -71,6 +73,16 @@ func (c *workoutServiceClient) StartWorkout(ctx context.Context, in *StartWorkou
 	return out, nil
 }
 
+func (c *workoutServiceClient) FinishWorkout(ctx context.Context, in *FinishWorkoutRequest, opts ...grpc.CallOption) (*WorkoutFullData, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(WorkoutFullData)
+	err := c.cc.Invoke(ctx, WorkoutService_FinishWorkout_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // WorkoutServiceServer is the server API for WorkoutService service.
 // All implementations must embed UnimplementedWorkoutServiceServer
 // for forward compatibility.
@@ -78,6 +90,7 @@ type WorkoutServiceServer interface {
 	CompleteSet(context.Context, *CompleteSetRequest) (*CompleteSetResponse, error)
 	GetWorkout(context.Context, *GetWorkoutRequest) (*WorkoutFullData, error)
 	StartWorkout(context.Context, *StartWorkoutRequest) (*WorkoutFullData, error)
+	FinishWorkout(context.Context, *FinishWorkoutRequest) (*WorkoutFullData, error)
 	mustEmbedUnimplementedWorkoutServiceServer()
 }
 
@@ -96,6 +109,9 @@ func (UnimplementedWorkoutServiceServer) GetWorkout(context.Context, *GetWorkout
 }
 func (UnimplementedWorkoutServiceServer) StartWorkout(context.Context, *StartWorkoutRequest) (*WorkoutFullData, error) {
 	return nil, status.Error(codes.Unimplemented, "method StartWorkout not implemented")
+}
+func (UnimplementedWorkoutServiceServer) FinishWorkout(context.Context, *FinishWorkoutRequest) (*WorkoutFullData, error) {
+	return nil, status.Error(codes.Unimplemented, "method FinishWorkout not implemented")
 }
 func (UnimplementedWorkoutServiceServer) mustEmbedUnimplementedWorkoutServiceServer() {}
 func (UnimplementedWorkoutServiceServer) testEmbeddedByValue()                        {}
@@ -172,6 +188,24 @@ func _WorkoutService_StartWorkout_Handler(srv interface{}, ctx context.Context, 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _WorkoutService_FinishWorkout_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(FinishWorkoutRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(WorkoutServiceServer).FinishWorkout(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: WorkoutService_FinishWorkout_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(WorkoutServiceServer).FinishWorkout(ctx, req.(*FinishWorkoutRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // WorkoutService_ServiceDesc is the grpc.ServiceDesc for WorkoutService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -190,6 +224,10 @@ var WorkoutService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "StartWorkout",
 			Handler:    _WorkoutService_StartWorkout_Handler,
+		},
+		{
+			MethodName: "FinishWorkout",
+			Handler:    _WorkoutService_FinishWorkout_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

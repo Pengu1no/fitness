@@ -8,8 +8,8 @@ import (
 type WorkoutStatus int
 
 const (
-	WorkoutActive WorkoutStatus = iota
-	WorkoutFinished
+	StatusWorkoutActive WorkoutStatus = iota
+	StatusWorkoutFinished
 )
 
 type Workout struct {
@@ -44,7 +44,7 @@ func (w *Workout) CompleteSet(
 	rir *int,
 	now time.Time,
 ) error {
-	if w.Status != WorkoutActive {
+	if w.Status != StatusWorkoutActive {
 		return ErrWorkoutFinished
 	}
 
@@ -72,14 +72,37 @@ func (w *Workout) CompleteSet(
 	return nil
 }
 
+func (w *Workout) Finish(
+	now time.Time,
+) error {
+	if w.Status != StatusWorkoutActive {
+		return ErrWorkoutFinished
+	}
+
+	event := WorkoutFinished{
+		ID:        newEventID(),
+		WorkoutID: w.ID,
+		timestamp: now,
+	}
+
+	w.Apply(event)
+	w.pendingEvents = append(w.pendingEvents, event)
+
+	return nil
+}
+
 func (w *Workout) Apply(event Event) {
 	switch e := event.(type) {
 	case WorkoutStarted:
 		w.StartedAt = e.timestamp
-		w.Status = WorkoutActive
+		w.Status = StatusWorkoutActive
 
 	case SetCompleted:
 		w.Sets = append(w.Sets, e.Set)
+
+	case WorkoutFinished:
+		w.FinishedAt = &e.timestamp
+		w.Status = StatusWorkoutFinished
 	}
 }
 

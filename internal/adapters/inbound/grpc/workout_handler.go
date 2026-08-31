@@ -14,20 +14,23 @@ import (
 type WorkoutHandler struct {
 	proto.UnimplementedWorkoutServiceServer
 
-	completeSet  *application.CompleteSetUseCase
-	getWorkout   *application.GetWorkoutUseCase
-	startWorkout *application.StartWorkoutUseCase
+	completeSet   *application.CompleteSetUseCase
+	getWorkout    *application.GetWorkoutUseCase
+	startWorkout  *application.StartWorkoutUseCase
+	finishWorkout *application.FinishWorkoutUseCase
 }
 
 func NewWorkoutHandler(
 	completeSet *application.CompleteSetUseCase,
 	getWorkout *application.GetWorkoutUseCase,
 	startWorkout *application.StartWorkoutUseCase,
+	finishWorkout *application.FinishWorkoutUseCase,
 ) *WorkoutHandler {
 	return &WorkoutHandler{
-		completeSet:  completeSet,
-		getWorkout:   getWorkout,
-		startWorkout: startWorkout,
+		completeSet:   completeSet,
+		getWorkout:    getWorkout,
+		startWorkout:  startWorkout,
+		finishWorkout: finishWorkout,
 	}
 }
 
@@ -127,6 +130,35 @@ func (h *WorkoutHandler) StartWorkout(
 	workout, err := h.startWorkout.Execute(
 		ctx,
 		application.StartWorkoutCommand{},
+	)
+
+	if err != nil {
+		return nil, status.Error(
+			codes.Internal,
+			err.Error(),
+		)
+	}
+
+	return mapWorkoutView(*workout), nil
+}
+
+func (h *WorkoutHandler) FinishWorkout(
+	ctx context.Context,
+	req *proto.FinishWorkoutRequest,
+) (*proto.WorkoutFullData, error) {
+	workoutID, err := uuid.Parse(req.WorkoutId)
+	if err != nil {
+		return nil, status.Error(
+			codes.InvalidArgument,
+			"invalid workout_id",
+		)
+	}
+
+	workout, err := h.finishWorkout.Execute(
+		ctx,
+		application.FinishWorkoutCommand{
+			WorkoutID: workoutID,
+		},
 	)
 
 	if err != nil {

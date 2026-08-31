@@ -58,7 +58,7 @@ func TestWorkoutRepository_RebuildFromEvents(t *testing.T) {
 		t.Fatalf("get workout: %v\n", err)
 	}
 
-	if got.Status != domain.WorkoutActive {
+	if got.Status != domain.StatusWorkoutActive {
 		t.Fatalf("expected workout to be active, got %v\n", got.Status)
 	}
 

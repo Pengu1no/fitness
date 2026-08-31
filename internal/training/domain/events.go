@@ -43,3 +43,17 @@ func (e WorkoutStarted) EventID() uuid.UUID {
 func (e WorkoutStarted) OccurredAt() time.Time {
 	return e.timestamp
 }
+
+type WorkoutFinished struct {
+	ID        uuid.UUID
+	WorkoutID uuid.UUID
+	timestamp time.Time
+}
+
+func (e WorkoutFinished) EventID() uuid.UUID {
+	return e.ID
+}
+
+func (e WorkoutFinished) OccurredAt() time.Time {
+	return e.timestamp
+}

@@ -53,11 +53,13 @@ func main() {
 	completeSet := application.NewCompleteSetUseCase(repo, publisher)
 	getWorkout := application.NewGetWorkoutUseCase(viewRepo)
 	startWorkout := application.NewStartWorkoutUseCase(repo, viewRepo, publisher)
+	finishWorkout := application.NewFinishWorkoutUseCase(repo, viewRepo, publisher)
 
 	handler := grpcAdapter.NewWorkoutHandler(
 		completeSet,
 		getWorkout,
 		startWorkout,
+		finishWorkout,
 	)
 	server := grpc.NewServer(
 		grpc.StatsHandler(otelgrpc.NewServerHandler()),

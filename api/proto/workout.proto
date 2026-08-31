@@ -8,6 +8,7 @@ service WorkoutService {
   rpc CompleteSet(CompleteSetRequest) returns (CompleteSetResponse);
   rpc GetWorkout(GetWorkoutRequest) returns (WorkoutFullData);
   rpc StartWorkout(StartWorkoutRequest) returns (WorkoutFullData);
+  rpc FinishWorkout(FinishWorkoutRequest) returns (WorkoutFullData);
 }
 
 message CompleteSetRequest {
@@ -55,3 +56,7 @@ message SetView {
 }
 
 message StartWorkoutRequest {}
+
+message FinishWorkoutRequest {
+  string workout_id = 1;
+}
