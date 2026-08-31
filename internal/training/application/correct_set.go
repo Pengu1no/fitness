@@ -10,10 +10,6 @@ import (
 	"go.opentelemetry.io/otel/attribute"
 )
 
-type RirValue struct {
-	Value *int
-}
-
 type CorrectSetCommand struct {
 	CommandID uuid.UUID
 	WorkoutID uuid.UUID
