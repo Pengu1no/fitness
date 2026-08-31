@@ -7,6 +7,7 @@ import (
 	"uuid"
 
 	"github.com/Pengu1no/fitness/internal/training/application"
+	"go.opentelemetry.io/otel"
 )
 
 type WorkoutViewRepository struct {
@@ -21,6 +22,12 @@ func NewWorkoutViewRepository() *WorkoutViewRepository {
 }
 
 func (r *WorkoutViewRepository) Get(ctx context.Context, id uuid.UUID) (*application.WorkoutView, error) {
+	ctx, span := otel.Tracer("fitness/workout_view_repository").Start(
+		ctx,
+		"WorkoutViewRepository.Get",
+	)
+	defer span.End()
+
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 
@@ -33,6 +40,12 @@ func (r *WorkoutViewRepository) Get(ctx context.Context, id uuid.UUID) (*applica
 }
 
 func (r *WorkoutViewRepository) Save(ctx context.Context, view *application.WorkoutView) error {
+	ctx, span := otel.Tracer("fitness/workout_view_repository").Start(
+		ctx,
+		"WorkoutViewRepository.Save",
+	)
+	defer span.End()
+
 	r.mu.Lock()
 	defer r.mu.Unlock()
 

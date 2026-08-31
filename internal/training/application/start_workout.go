@@ -6,6 +6,8 @@ import (
 	"uuid"
 
 	"github.com/Pengu1no/fitness/internal/training/domain"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
 )
 
 type StartWorkoutCommand struct{}
@@ -33,6 +35,16 @@ func (uc *StartWorkoutUseCase) Execute(
 	cmd StartWorkoutCommand,
 ) (*WorkoutView, error) {
 	workoutID := uuid.NewV7()
+
+	ctx, span := otel.Tracer("fitness/training").Start(
+		ctx,
+		"StartWorkout",
+	)
+	span.SetAttributes(
+		attribute.String("workout.id", workoutID.String()),
+	)
+	defer span.End()
+
 	workout := domain.NewWorkout(workoutID, time.Now())
 	events := workout.PendingEvents()
 

@@ -4,6 +4,9 @@ import (
 	"context"
 	"time"
 	"uuid"
+
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
 )
 
 type FinishWorkoutCommand struct {
@@ -32,6 +35,15 @@ func (uc *FinishWorkoutUseCase) Execute(
 	ctx context.Context,
 	cmd FinishWorkoutCommand,
 ) (*WorkoutView, error) {
+	ctx, span := otel.Tracer("fitness/training").Start(
+		ctx,
+		"FinishWorkout",
+	)
+	span.SetAttributes(
+		attribute.String("workout.id", cmd.WorkoutID.String()),
+	)
+	defer span.End()
+
 	workout, err := uc.workoutRepo.Get(ctx, cmd.WorkoutID)
 	if err != nil {
 		return nil, err

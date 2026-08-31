@@ -25,7 +25,7 @@ func (r *WorkoutRepository) Get(
 	ctx context.Context,
 	id uuid.UUID,
 ) (*domain.Workout, error) {
-	ctx, span := otel.Tracer("fitness/repository").Start(
+	ctx, span := otel.Tracer("fitness/workout_repository").Start(
 		ctx,
 		"WorkoutRepository.Get",
 	)
@@ -51,7 +51,7 @@ func (r *WorkoutRepository) Save(
 	ctx context.Context,
 	workout *domain.Workout,
 ) error {
-	ctx, span := otel.Tracer("fitness/repository").Start(
+	ctx, span := otel.Tracer("fitness/workout_repository").Start(
 		ctx,
 		"WorkoutRepository.Save",
 	)
