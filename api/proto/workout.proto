@@ -9,6 +9,7 @@ service WorkoutService {
   rpc GetWorkout(GetWorkoutRequest) returns (WorkoutFullData);
   rpc StartWorkout(StartWorkoutRequest) returns (WorkoutFullData);
   rpc FinishWorkout(FinishWorkoutRequest) returns (WorkoutFullData);
+  rpc CorrectSet(CorrectSetRequest) returns (WorkoutFullData);
 }
 
 message CompleteSetRequest {
@@ -59,4 +60,19 @@ message StartWorkoutRequest {}
 
 message FinishWorkoutRequest {
   string workout_id = 1;
+}
+
+message RIRValue {
+  optional int32 value = 1;
+}
+
+message CorrectSetRequest {
+  string command_id = 1;
+  string workout_id = 2;
+  string set_id = 3;
+
+  optional string exercise_id = 4;
+  optional int32 repetitions = 5;
+  optional Weight load = 6;
+  optional RIRValue rir = 7;
 }

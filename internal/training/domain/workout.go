@@ -3,6 +3,8 @@ package domain
 import (
 	"time"
 	"uuid"
+
+	"github.com/Pengu1no/fitness/internal/util"
 )
 
 type WorkoutStatus int
@@ -47,9 +49,11 @@ func (w *Workout) CompleteSet(
 	if w.Status != StatusWorkoutActive {
 		return ErrWorkoutFinished
 	}
-
 	if repetitions <= 0 {
 		return ErrInvalidRepetitions
+	}
+	if rir != nil && *rir < 0 {
+		return ErrInvalidRir
 	}
 
 	event := SetCompleted{
@@ -62,6 +66,50 @@ func (w *Workout) CompleteSet(
 			LoadKilos:   load,
 			RIR:         rir,
 			CompletedAt: now,
+		},
+		timestamp: now,
+	}
+
+	w.Apply(event)
+	w.pendingEvents = append(w.pendingEvents, event)
+
+	return nil
+}
+
+func (w *Workout) CorrectSet(
+	setID uuid.UUID,
+	exerciseID util.Optional[uuid.UUID],
+	repetitions util.Optional[int],
+	load util.Optional[float64],
+	rir util.Optional[*int],
+	now time.Time,
+) error {
+	var found bool
+	for _, set := range w.Sets {
+		if set.ID == setID {
+			found = true
+			break
+		}
+	}
+	if !found {
+		return ErrInvalidSet
+	}
+	if repetitions.IsPresent && repetitions.Value <= 0 {
+		return ErrInvalidRepetitions
+	}
+	if rir.IsPresent && rir.Value != nil && *rir.Value < 0 {
+		return ErrInvalidRir
+	}
+
+	event := SetCorrected{
+		ID:        newEventID(),
+		WorkoutID: w.ID,
+		SetID:     setID,
+		Changes: SetCorrections{
+			ExerciseID:  exerciseID,
+			Repetitions: repetitions,
+			Load:        load,
+			RIR:         rir,
 		},
 		timestamp: now,
 	}
@@ -103,6 +151,20 @@ func (w *Workout) Apply(event Event) {
 	case WorkoutFinished:
 		w.FinishedAt = &e.timestamp
 		w.Status = StatusWorkoutFinished
+
+	case SetCorrected:
+		for i := range w.Sets {
+			if w.Sets[i].ID != e.SetID {
+				continue
+			}
+
+			w.Sets[i].ExerciseID = e.Changes.ExerciseID.GetOrFallback(w.Sets[i].ExerciseID)
+			w.Sets[i].Repetitions = e.Changes.Repetitions.GetOrFallback(w.Sets[i].Repetitions)
+			w.Sets[i].LoadKilos = e.Changes.Load.GetOrFallback(w.Sets[i].LoadKilos)
+			w.Sets[i].RIR = e.Changes.RIR.GetOrFallback(w.Sets[i].RIR)
+
+			return
+		}
 	}
 }
 

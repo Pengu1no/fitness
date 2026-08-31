@@ -3,6 +3,8 @@ package domain
 import (
 	"time"
 	"uuid"
+
+	"github.com/Pengu1no/fitness/internal/util"
 )
 
 func newEventID() uuid.UUID {
@@ -55,5 +57,28 @@ func (e WorkoutFinished) EventID() uuid.UUID {
 }
 
 func (e WorkoutFinished) OccurredAt() time.Time {
+	return e.timestamp
+}
+
+type SetCorrections struct {
+	ExerciseID  util.Optional[uuid.UUID]
+	Repetitions util.Optional[int]
+	Load        util.Optional[float64]
+	RIR         util.Optional[*int]
+}
+
+type SetCorrected struct {
+	ID        uuid.UUID
+	WorkoutID uuid.UUID
+	SetID     uuid.UUID
+	Changes   SetCorrections
+	timestamp time.Time
+}
+
+func (e SetCorrected) EventID() uuid.UUID {
+	return e.ID
+}
+
+func (e SetCorrected) OccurredAt() time.Time {
 	return e.timestamp
 }

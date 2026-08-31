@@ -23,6 +23,7 @@ const (
 	WorkoutService_GetWorkout_FullMethodName    = "/fitness.training.v1.WorkoutService/GetWorkout"
 	WorkoutService_StartWorkout_FullMethodName  = "/fitness.training.v1.WorkoutService/StartWorkout"
 	WorkoutService_FinishWorkout_FullMethodName = "/fitness.training.v1.WorkoutService/FinishWorkout"
+	WorkoutService_CorrectSet_FullMethodName    = "/fitness.training.v1.WorkoutService/CorrectSet"
 )
 
 // WorkoutServiceClient is the client API for WorkoutService service.
@@ -33,6 +34,7 @@ type WorkoutServiceClient interface {
 	GetWorkout(ctx context.Context, in *GetWorkoutRequest, opts ...grpc.CallOption) (*WorkoutFullData, error)
 	StartWorkout(ctx context.Context, in *StartWorkoutRequest, opts ...grpc.CallOption) (*WorkoutFullData, error)
 	FinishWorkout(ctx context.Context, in *FinishWorkoutRequest, opts ...grpc.CallOption) (*WorkoutFullData, error)
+	CorrectSet(ctx context.Context, in *CorrectSetRequest, opts ...grpc.CallOption) (*WorkoutFullData, error)
 }
 
 type workoutServiceClient struct {
@@ -83,6 +85,16 @@ func (c *workoutServiceClient) FinishWorkout(ctx context.Context, in *FinishWork
 	return out, nil
 }
 
+func (c *workoutServiceClient) CorrectSet(ctx context.Context, in *CorrectSetRequest, opts ...grpc.CallOption) (*WorkoutFullData, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(WorkoutFullData)
+	err := c.cc.Invoke(ctx, WorkoutService_CorrectSet_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // WorkoutServiceServer is the server API for WorkoutService service.
 // All implementations must embed UnimplementedWorkoutServiceServer
 // for forward compatibility.
@@ -91,6 +103,7 @@ type WorkoutServiceServer interface {
 	GetWorkout(context.Context, *GetWorkoutRequest) (*WorkoutFullData, error)
 	StartWorkout(context.Context, *StartWorkoutRequest) (*WorkoutFullData, error)
 	FinishWorkout(context.Context, *FinishWorkoutRequest) (*WorkoutFullData, error)
+	CorrectSet(context.Context, *CorrectSetRequest) (*WorkoutFullData, error)
 	mustEmbedUnimplementedWorkoutServiceServer()
 }
 
@@ -112,6 +125,9 @@ func (UnimplementedWorkoutServiceServer) StartWorkout(context.Context, *StartWor
 }
 func (UnimplementedWorkoutServiceServer) FinishWorkout(context.Context, *FinishWorkoutRequest) (*WorkoutFullData, error) {
 	return nil, status.Error(codes.Unimplemented, "method FinishWorkout not implemented")
+}
+func (UnimplementedWorkoutServiceServer) CorrectSet(context.Context, *CorrectSetRequest) (*WorkoutFullData, error) {
+	return nil, status.Error(codes.Unimplemented, "method CorrectSet not implemented")
 }
 func (UnimplementedWorkoutServiceServer) mustEmbedUnimplementedWorkoutServiceServer() {}
 func (UnimplementedWorkoutServiceServer) testEmbeddedByValue()                        {}
@@ -206,6 +222,24 @@ func _WorkoutService_FinishWorkout_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
+func _WorkoutService_CorrectSet_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CorrectSetRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(WorkoutServiceServer).CorrectSet(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: WorkoutService_CorrectSet_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(WorkoutServiceServer).CorrectSet(ctx, req.(*CorrectSetRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // WorkoutService_ServiceDesc is the grpc.ServiceDesc for WorkoutService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -228,6 +262,10 @@ var WorkoutService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "FinishWorkout",
 			Handler:    _WorkoutService_FinishWorkout_Handler,
+		},
+		{
+			MethodName: "CorrectSet",
+			Handler:    _WorkoutService_CorrectSet_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

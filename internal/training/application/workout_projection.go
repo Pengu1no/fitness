@@ -25,6 +25,8 @@ func (p *WorkoutProjection) Handle(
 		return p.handleWorkoutStarted(ctx, e)
 	case domain.SetCompleted:
 		return p.handleSetCompleted(ctx, e)
+	case domain.SetCorrected:
+		return p.handleSetCorrected(ctx, e)
 	case domain.WorkoutFinished:
 		return p.handleWorkoutFinished(ctx, e)
 
@@ -87,6 +89,34 @@ func (p *WorkoutProjection) handleWorkoutFinished(
 
 	finishedAt := event.OccurredAt()
 	view.FinishedAt = &finishedAt
+
+	return p.views.Save(ctx, view)
+}
+
+func (p *WorkoutProjection) handleSetCorrected(
+	ctx context.Context,
+	event domain.SetCorrected,
+) error {
+	view, err := p.views.Get(
+		ctx,
+		event.WorkoutID,
+	)
+	if err != nil {
+		return err
+	}
+
+	for i := range view.Sets {
+		if view.Sets[i].ID != event.SetID {
+			continue
+		}
+
+		view.Sets[i].ExerciseID = event.Changes.ExerciseID.GetOrFallback(view.Sets[i].ExerciseID)
+		view.Sets[i].Repetitions = event.Changes.Repetitions.GetOrFallback(view.Sets[i].Repetitions)
+		view.Sets[i].LoadKilos = event.Changes.Load.GetOrFallback(view.Sets[i].LoadKilos)
+		view.Sets[i].RIR = event.Changes.RIR.GetOrFallback(view.Sets[i].RIR)
+
+		break
+	}
 
 	return p.views.Save(ctx, view)
 }

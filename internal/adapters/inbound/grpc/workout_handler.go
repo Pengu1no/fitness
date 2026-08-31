@@ -9,6 +9,7 @@ import (
 
 	proto "github.com/Pengu1no/fitness/api/proto/gen"
 	"github.com/Pengu1no/fitness/internal/training/application"
+	"github.com/Pengu1no/fitness/internal/util"
 )
 
 type WorkoutHandler struct {
@@ -18,6 +19,7 @@ type WorkoutHandler struct {
 	getWorkout    *application.GetWorkoutUseCase
 	startWorkout  *application.StartWorkoutUseCase
 	finishWorkout *application.FinishWorkoutUseCase
+	correctSet    *application.CorrectSetUseCase
 }
 
 func NewWorkoutHandler(
@@ -25,12 +27,14 @@ func NewWorkoutHandler(
 	getWorkout *application.GetWorkoutUseCase,
 	startWorkout *application.StartWorkoutUseCase,
 	finishWorkout *application.FinishWorkoutUseCase,
+	correctSet *application.CorrectSetUseCase,
 ) *WorkoutHandler {
 	return &WorkoutHandler{
 		completeSet:   completeSet,
 		getWorkout:    getWorkout,
 		startWorkout:  startWorkout,
 		finishWorkout: finishWorkout,
+		correctSet:    correctSet,
 	}
 }
 
@@ -158,6 +162,103 @@ func (h *WorkoutHandler) FinishWorkout(
 		ctx,
 		application.FinishWorkoutCommand{
 			WorkoutID: workoutID,
+		},
+	)
+
+	if err != nil {
+		return nil, status.Error(
+			codes.Internal,
+			err.Error(),
+		)
+	}
+
+	return mapWorkoutView(*workout), nil
+}
+
+func (h *WorkoutHandler) CorrectSet(
+	ctx context.Context,
+	req *proto.CorrectSetRequest,
+) (*proto.WorkoutFullData, error) {
+	workoutID, err := uuid.Parse(req.WorkoutId)
+	if err != nil {
+		return nil, status.Error(
+			codes.InvalidArgument,
+			"invalid workout_id",
+		)
+	}
+	commandID, err := uuid.Parse(req.CommandId)
+	if err != nil {
+		return nil, status.Error(
+			codes.InvalidArgument,
+			"invalid command_id",
+		)
+	}
+	setID, err := uuid.Parse(req.SetId)
+	if err != nil {
+		return nil, status.Error(
+			codes.InvalidArgument,
+			"invalid set_id",
+		)
+	}
+	var exerciseID util.Optional[uuid.UUID]
+	if req.ExerciseId != nil {
+		v, err := uuid.Parse(*req.ExerciseId)
+		if err != nil {
+			return nil, status.Error(
+				codes.InvalidArgument,
+				"invalid exercise_id",
+			)
+		}
+		exerciseID = util.Optional[uuid.UUID]{
+			IsPresent: true,
+			Value:     v,
+		}
+	}
+	var repetitions util.Optional[int]
+	if req.Repetitions != nil {
+		repetitions = util.Optional[int]{
+			IsPresent: true,
+			Value:     int(*req.Repetitions),
+		}
+	}
+	var load util.Optional[float64]
+	if req.Load != nil {
+		v, err := toDomainWeight(req.Load)
+		if err != nil {
+			return nil, status.Error(
+				codes.InvalidArgument,
+				err.Error(),
+			)
+		}
+		load = util.Optional[float64]{
+			IsPresent: true,
+			Value:     v,
+		}
+	}
+	var rir util.Optional[*int]
+	if req.Rir != nil {
+		var rirVal *int
+		if (*req.Rir).Value != nil {
+			v := int(*(*req.Rir).Value)
+			rirVal = &v
+		}
+		rir = util.Optional[*int]{
+			IsPresent: true,
+			Value:     rirVal,
+		}
+	}
+
+	workout, err := h.correctSet.Execute(
+		ctx,
+		application.CorrectSetCommand{
+			CommandID: commandID,
+			WorkoutID: workoutID,
+			SetID:     setID,
+
+			ExerciseID:  exerciseID,
+			Repetitions: repetitions,
+			Load:        load,
+			RIR:         rir,
 		},
 	)
 
