@@ -6,6 +6,7 @@ option go_package = "github.com/Pengu1no/fitness/api/proto/gen;proto";
 
 service WorkoutService {
   rpc CompleteSet(CompleteSetRequest) returns (CompleteSetResponse);
+  rpc GetWorkout(GetWorkoutRequest) returns (GetWorkoutResponse);
 }
 
 message CompleteSetRequest {
@@ -30,3 +31,24 @@ enum WeightUnit {
 }
 
 message CompleteSetResponse {}
+
+message GetWorkoutRequest {
+  string workout_id = 1;
+}
+
+message GetWorkoutResponse {
+  string workout_id = 1;
+  int64 started_at = 2;
+  optional int64 finished_at = 3;
+
+  repeated SetView sets = 4;
+}
+
+message SetView {
+  string set_id = 1;
+  string exercise_id = 2;
+  int32 repetitions = 3;
+  Weight load = 4;
+  optional int32 rir = 5;
+  int64 completed_at = 6;
+}

@@ -20,16 +20,19 @@ type CompleteSetCommand struct {
 }
 
 type CompleteSetUseCase struct {
-	workouts WorkoutRepository
-	clock    func() time.Time
+	workouts  WorkoutRepository
+	publisher EventPublisher
+	clock     func() time.Time
 }
 
 func NewCompleteSetUseCase(
 	workouts WorkoutRepository,
+	publisher EventPublisher,
 ) *CompleteSetUseCase {
 	return &CompleteSetUseCase{
-		workouts: workouts,
-		clock:    time.Now,
+		workouts:  workouts,
+		publisher: publisher,
+		clock:     time.Now,
 	}
 }
 
@@ -53,18 +56,22 @@ func (uc *CompleteSetUseCase) Execute(
 		return err
 	}
 
-	err = workout.CompleteSet(
+	if err := workout.CompleteSet(
 		uuid.NewV7(),
 		cmd.ExerciseID,
 		cmd.Repetitions,
 		cmd.Load,
 		cmd.RIR,
 		uc.clock(),
-	)
-
-	if err != nil {
+	); err != nil {
 		return err
 	}
 
-	return uc.workouts.Save(ctx, workout)
+	events := workout.PendingEvents()
+
+	if err := uc.workouts.Save(ctx, workout); err != nil {
+		return err
+	}
+
+	return uc.publisher.Publish(ctx, events)
 }

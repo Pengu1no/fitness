@@ -15,13 +15,16 @@ type WorkoutHandler struct {
 	proto.UnimplementedWorkoutServiceServer
 
 	completeSet *application.CompleteSetUseCase
+	getWorkout  *application.GetWorkoutUseCase
 }
 
 func NewWorkoutHandler(
-	uc *application.CompleteSetUseCase,
+	completeSet *application.CompleteSetUseCase,
+	getWorkout *application.GetWorkoutUseCase,
 ) *WorkoutHandler {
 	return &WorkoutHandler{
-		completeSet: uc,
+		completeSet: completeSet,
+		getWorkout:  getWorkout,
 	}
 }
 
@@ -82,4 +85,34 @@ func (h *WorkoutHandler) CompleteSet(
 	}
 
 	return &proto.CompleteSetResponse{}, nil
+}
+
+func (h *WorkoutHandler) GetWorkout(
+	ctx context.Context,
+	req *proto.GetWorkoutRequest,
+) (*proto.GetWorkoutResponse, error) {
+	workoutID, err := uuid.Parse(req.WorkoutId)
+	if err != nil {
+		return nil, status.Error(
+			codes.InvalidArgument,
+			"invalid workout_id",
+		)
+	}
+
+	view, err := h.getWorkout.Execute(
+		ctx,
+		application.GetWorkoutQuery{
+			WorkoutID: workoutID,
+		},
+	)
+	if err != nil {
+		return nil, status.Error(
+			codes.Internal,
+			err.Error(),
+		)
+	}
+
+	response := mapWorkoutView(*view)
+
+	return response, nil
 }

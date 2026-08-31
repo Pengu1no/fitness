@@ -49,16 +49,31 @@ func main() {
 
 	repo := inmemory.NewWorkoutRepository()
 
+	viewRepo := inmemory.NewWorkoutViewRepository()
+	projection := application.NewWorkoutProjection(viewRepo)
+	publisher := inmemory.NewEventPublisher(projection)
+
+	completeSet := application.NewCompleteSetUseCase(repo, publisher)
+	getWorkout := application.NewGetWorkoutUseCase(viewRepo)
+
 	workoutID := uuid.NewV7()
 
-	if err := repo.Save(context.Background(), domain.NewWorkout(workoutID, time.Now())); err != nil {
+	workout := domain.NewWorkout(workoutID, time.Now())
+	events := workout.PendingEvents()
+
+	if err := repo.Save(context.Background(), workout); err != nil {
+		log.Fatal(err)
+	}
+	if err := publisher.Publish(context.Background(), events); err != nil {
 		log.Fatal(err)
 	}
 
 	slog.Info("test workout created", "workout_id", workoutID.String())
 
-	useCase := application.NewCompleteSetUseCase(repo)
-	handler := grpcAdapter.NewWorkoutHandler(useCase)
+	handler := grpcAdapter.NewWorkoutHandler(
+		completeSet,
+		getWorkout,
+	)
 	server := grpc.NewServer(
 		grpc.StatsHandler(otelgrpc.NewServerHandler()),
 	)
@@ -72,7 +87,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	slog.Info("gROC server listening", "port", ":9090")
+	slog.Info("gRPC server listening", "port", ":9090")
 
 	if err := server.Serve(listener); err != nil {
 		log.Fatal(err)
