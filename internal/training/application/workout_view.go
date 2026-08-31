@@ -8,7 +8,7 @@ import (
 type WorkoutView struct {
 	ID         uuid.UUID
 	StartedAt  time.Time
-	FinishedAt time.Time
+	FinishedAt *time.Time
 
 	Sets []SetView
 }

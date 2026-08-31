@@ -52,12 +52,16 @@ func mapWorkoutView(view application.WorkoutView) *proto.GetWorkoutResponse {
 		})
 	}
 
-	fVal := view.FinishedAt.UTC().UnixMilli()
+	var fVal *int64
+	if view.FinishedAt != nil {
+		v := view.FinishedAt.UTC().UnixMilli()
+		fVal = &v
+	}
 
 	return &proto.GetWorkoutResponse{
 		WorkoutId:  view.ID.String(),
 		StartedAt:  view.StartedAt.UTC().UnixMilli(),
-		FinishedAt: &fVal,
+		FinishedAt: fVal,
 		Sets:       sets,
 	}
 }
