@@ -5,7 +5,6 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/Pengu1no/fitness/internal/training/domain"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
 )
@@ -16,7 +15,7 @@ type CompleteSetCommand struct {
 	WorkoutID   uuid.UUID
 	ExerciseID  uuid.UUID
 	Repetitions int
-	Load        domain.Weight
+	Load        float64
 	RIR         *int
 }
 

@@ -9,7 +9,6 @@ import (
 
 	proto "github.com/Pengu1no/fitness/api/proto/gen"
 	"github.com/Pengu1no/fitness/internal/training/application"
-	"github.com/Pengu1no/fitness/internal/training/domain"
 )
 
 type WorkoutHandler struct {
@@ -54,11 +53,9 @@ func (h *WorkoutHandler) CompleteSet(
 		)
 	}
 
-	if req.Weight == nil {
-		return nil, status.Error(
-			codes.InvalidArgument,
-			"weight is required",
-		)
+	load, err := toDomainWeight(req.Weight)
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
 
 	var rir *int
@@ -75,11 +72,8 @@ func (h *WorkoutHandler) CompleteSet(
 			WorkoutID:   workoutID,
 			ExerciseID:  exerciseID,
 			Repetitions: int(req.Repetitions),
-			Load: domain.Weight{
-				Unit:  int(req.Weight.Unit),
-				Value: req.Weight.Value,
-			},
-			RIR: rir,
+			Load:        load,
+			RIR:         rir,
 		},
 	)
 

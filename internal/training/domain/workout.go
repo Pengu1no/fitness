@@ -40,7 +40,7 @@ func (w *Workout) CompleteSet(
 	setID uuid.UUID,
 	exerciseID uuid.UUID,
 	repetitions int,
-	load Weight,
+	load float64,
 	rir *int,
 	now time.Time,
 ) error {
@@ -59,7 +59,7 @@ func (w *Workout) CompleteSet(
 			ID:          setID,
 			ExerciseID:  exerciseID,
 			Repetitions: repetitions,
-			Load:        load,
+			LoadKilos:   load,
 			RIR:         rir,
 			CompletedAt: now,
 		},

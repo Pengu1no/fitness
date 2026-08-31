@@ -35,10 +35,7 @@ func TestWorkoutRepository_RebuildFromEvents(t *testing.T) {
 		WorkoutID:   workoutID,
 		ExerciseID:  exerciseID,
 		Repetitions: 12,
-		Load: domain.Weight{
-			Value: 60,
-			Unit:  1,
-		},
+		Load:        60,
 	}); err != nil {
 		t.Fatalf("complete first set\n")
 	}
@@ -48,10 +45,7 @@ func TestWorkoutRepository_RebuildFromEvents(t *testing.T) {
 		WorkoutID:   workoutID,
 		ExerciseID:  exerciseID,
 		Repetitions: 10,
-		Load: domain.Weight{
-			Value: 60,
-			Unit:  1,
-		},
+		Load:        60,
 	}); err != nil {
 		t.Fatalf("complete second set\n")
 	}
