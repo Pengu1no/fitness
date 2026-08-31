@@ -32,7 +32,7 @@ func toDomainWeight(weight *proto.Weight) (float64, error) {
 	return weight.Value * multiplier, nil
 }
 
-func mapWorkoutView(view application.WorkoutView) *proto.GetWorkoutResponse {
+func mapWorkoutView(view application.WorkoutView) *proto.WorkoutFullData {
 	sets := make([]*proto.SetView, 0, len(view.Sets))
 	for _, s := range view.Sets {
 		var rir *int32
@@ -58,7 +58,7 @@ func mapWorkoutView(view application.WorkoutView) *proto.GetWorkoutResponse {
 		fVal = &v
 	}
 
-	return &proto.GetWorkoutResponse{
+	return &proto.WorkoutFullData{
 		WorkoutId:  view.ID.String(),
 		StartedAt:  view.StartedAt.UTC().UnixMilli(),
 		FinishedAt: fVal,

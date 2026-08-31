@@ -286,7 +286,7 @@ func (x *GetWorkoutRequest) GetWorkoutId() string {
 	return ""
 }
 
-type GetWorkoutResponse struct {
+type WorkoutFullData struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	WorkoutId     string                 `protobuf:"bytes,1,opt,name=workout_id,json=workoutId,proto3" json:"workout_id,omitempty"`
 	StartedAt     int64                  `protobuf:"varint,2,opt,name=started_at,json=startedAt,proto3" json:"started_at,omitempty"`
@@ -296,20 +296,20 @@ type GetWorkoutResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *GetWorkoutResponse) Reset() {
-	*x = GetWorkoutResponse{}
+func (x *WorkoutFullData) Reset() {
+	*x = WorkoutFullData{}
 	mi := &file_workout_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GetWorkoutResponse) String() string {
+func (x *WorkoutFullData) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GetWorkoutResponse) ProtoMessage() {}
+func (*WorkoutFullData) ProtoMessage() {}
 
-func (x *GetWorkoutResponse) ProtoReflect() protoreflect.Message {
+func (x *WorkoutFullData) ProtoReflect() protoreflect.Message {
 	mi := &file_workout_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -321,33 +321,33 @@ func (x *GetWorkoutResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetWorkoutResponse.ProtoReflect.Descriptor instead.
-func (*GetWorkoutResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use WorkoutFullData.ProtoReflect.Descriptor instead.
+func (*WorkoutFullData) Descriptor() ([]byte, []int) {
 	return file_workout_proto_rawDescGZIP(), []int{4}
 }
 
-func (x *GetWorkoutResponse) GetWorkoutId() string {
+func (x *WorkoutFullData) GetWorkoutId() string {
 	if x != nil {
 		return x.WorkoutId
 	}
 	return ""
 }
 
-func (x *GetWorkoutResponse) GetStartedAt() int64 {
+func (x *WorkoutFullData) GetStartedAt() int64 {
 	if x != nil {
 		return x.StartedAt
 	}
 	return 0
 }
 
-func (x *GetWorkoutResponse) GetFinishedAt() int64 {
+func (x *WorkoutFullData) GetFinishedAt() int64 {
 	if x != nil && x.FinishedAt != nil {
 		return *x.FinishedAt
 	}
 	return 0
 }
 
-func (x *GetWorkoutResponse) GetSets() []*SetView {
+func (x *WorkoutFullData) GetSets() []*SetView {
 	if x != nil {
 		return x.Sets
 	}
@@ -438,6 +438,42 @@ func (x *SetView) GetCompletedAt() int64 {
 	return 0
 }
 
+type StartWorkoutRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StartWorkoutRequest) Reset() {
+	*x = StartWorkoutRequest{}
+	mi := &file_workout_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StartWorkoutRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StartWorkoutRequest) ProtoMessage() {}
+
+func (x *StartWorkoutRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workout_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StartWorkoutRequest.ProtoReflect.Descriptor instead.
+func (*StartWorkoutRequest) Descriptor() ([]byte, []int) {
+	return file_workout_proto_rawDescGZIP(), []int{6}
+}
+
 var File_workout_proto protoreflect.FileDescriptor
 
 const file_workout_proto_rawDesc = "" +
@@ -460,8 +496,8 @@ const file_workout_proto_rawDesc = "" +
 	"\x13CompleteSetResponse\"2\n" +
 	"\x11GetWorkoutRequest\x12\x1d\n" +
 	"\n" +
-	"workout_id\x18\x01 \x01(\tR\tworkoutId\"\xba\x01\n" +
-	"\x12GetWorkoutResponse\x12\x1d\n" +
+	"workout_id\x18\x01 \x01(\tR\tworkoutId\"\xb7\x01\n" +
+	"\x0fWorkoutFullData\x12\x1d\n" +
 	"\n" +
 	"workout_id\x18\x01 \x01(\tR\tworkoutId\x12\x1d\n" +
 	"\n" +
@@ -478,16 +514,18 @@ const file_workout_proto_rawDesc = "" +
 	"\x04load\x18\x04 \x01(\v2\x1b.fitness.training.v1.WeightR\x04load\x12\x15\n" +
 	"\x03rir\x18\x05 \x01(\x05H\x00R\x03rir\x88\x01\x01\x12!\n" +
 	"\fcompleted_at\x18\x06 \x01(\x03R\vcompletedAtB\x06\n" +
-	"\x04_rir*Q\n" +
+	"\x04_rir\"\x15\n" +
+	"\x13StartWorkoutRequest*Q\n" +
 	"\n" +
 	"WeightUnit\x12\x1b\n" +
 	"\x17WEIGHT_UNIT_UNSPECIFIED\x10\x00\x12\x12\n" +
 	"\x0eWEIGHT_UNIT_KG\x10\x01\x12\x12\n" +
-	"\x0eWEIGHT_UNIT_LB\x10\x022\xd1\x01\n" +
+	"\x0eWEIGHT_UNIT_LB\x10\x022\xae\x02\n" +
 	"\x0eWorkoutService\x12`\n" +
-	"\vCompleteSet\x12'.fitness.training.v1.CompleteSetRequest\x1a(.fitness.training.v1.CompleteSetResponse\x12]\n" +
+	"\vCompleteSet\x12'.fitness.training.v1.CompleteSetRequest\x1a(.fitness.training.v1.CompleteSetResponse\x12Z\n" +
 	"\n" +
-	"GetWorkout\x12&.fitness.training.v1.GetWorkoutRequest\x1a'.fitness.training.v1.GetWorkoutResponseB1Z/github.com/Pengu1no/fitness/api/proto/gen;protob\x06proto3"
+	"GetWorkout\x12&.fitness.training.v1.GetWorkoutRequest\x1a$.fitness.training.v1.WorkoutFullData\x12^\n" +
+	"\fStartWorkout\x12(.fitness.training.v1.StartWorkoutRequest\x1a$.fitness.training.v1.WorkoutFullDataB1Z/github.com/Pengu1no/fitness/api/proto/gen;protob\x06proto3"
 
 var (
 	file_workout_proto_rawDescOnce sync.Once
@@ -502,27 +540,30 @@ func file_workout_proto_rawDescGZIP() []byte {
 }
 
 var file_workout_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_workout_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
+var file_workout_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_workout_proto_goTypes = []any{
 	(WeightUnit)(0),             // 0: fitness.training.v1.WeightUnit
 	(*CompleteSetRequest)(nil),  // 1: fitness.training.v1.CompleteSetRequest
 	(*Weight)(nil),              // 2: fitness.training.v1.Weight
 	(*CompleteSetResponse)(nil), // 3: fitness.training.v1.CompleteSetResponse
 	(*GetWorkoutRequest)(nil),   // 4: fitness.training.v1.GetWorkoutRequest
-	(*GetWorkoutResponse)(nil),  // 5: fitness.training.v1.GetWorkoutResponse
+	(*WorkoutFullData)(nil),     // 5: fitness.training.v1.WorkoutFullData
 	(*SetView)(nil),             // 6: fitness.training.v1.SetView
+	(*StartWorkoutRequest)(nil), // 7: fitness.training.v1.StartWorkoutRequest
 }
 var file_workout_proto_depIdxs = []int32{
 	2, // 0: fitness.training.v1.CompleteSetRequest.weight:type_name -> fitness.training.v1.Weight
 	0, // 1: fitness.training.v1.Weight.unit:type_name -> fitness.training.v1.WeightUnit
-	6, // 2: fitness.training.v1.GetWorkoutResponse.sets:type_name -> fitness.training.v1.SetView
+	6, // 2: fitness.training.v1.WorkoutFullData.sets:type_name -> fitness.training.v1.SetView
 	2, // 3: fitness.training.v1.SetView.load:type_name -> fitness.training.v1.Weight
 	1, // 4: fitness.training.v1.WorkoutService.CompleteSet:input_type -> fitness.training.v1.CompleteSetRequest
 	4, // 5: fitness.training.v1.WorkoutService.GetWorkout:input_type -> fitness.training.v1.GetWorkoutRequest
-	3, // 6: fitness.training.v1.WorkoutService.CompleteSet:output_type -> fitness.training.v1.CompleteSetResponse
-	5, // 7: fitness.training.v1.WorkoutService.GetWorkout:output_type -> fitness.training.v1.GetWorkoutResponse
-	6, // [6:8] is the sub-list for method output_type
-	4, // [4:6] is the sub-list for method input_type
+	7, // 6: fitness.training.v1.WorkoutService.StartWorkout:input_type -> fitness.training.v1.StartWorkoutRequest
+	3, // 7: fitness.training.v1.WorkoutService.CompleteSet:output_type -> fitness.training.v1.CompleteSetResponse
+	5, // 8: fitness.training.v1.WorkoutService.GetWorkout:output_type -> fitness.training.v1.WorkoutFullData
+	5, // 9: fitness.training.v1.WorkoutService.StartWorkout:output_type -> fitness.training.v1.WorkoutFullData
+	7, // [7:10] is the sub-list for method output_type
+	4, // [4:7] is the sub-list for method input_type
 	4, // [4:4] is the sub-list for extension type_name
 	4, // [4:4] is the sub-list for extension extendee
 	0, // [0:4] is the sub-list for field type_name
@@ -542,7 +583,7 @@ func file_workout_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workout_proto_rawDesc), len(file_workout_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   6,
+			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

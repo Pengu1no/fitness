@@ -14,17 +14,20 @@ import (
 type WorkoutHandler struct {
 	proto.UnimplementedWorkoutServiceServer
 
-	completeSet *application.CompleteSetUseCase
-	getWorkout  *application.GetWorkoutUseCase
+	completeSet  *application.CompleteSetUseCase
+	getWorkout   *application.GetWorkoutUseCase
+	startWorkout *application.StartWorkoutUseCase
 }
 
 func NewWorkoutHandler(
 	completeSet *application.CompleteSetUseCase,
 	getWorkout *application.GetWorkoutUseCase,
+	startWorkout *application.StartWorkoutUseCase,
 ) *WorkoutHandler {
 	return &WorkoutHandler{
-		completeSet: completeSet,
-		getWorkout:  getWorkout,
+		completeSet:  completeSet,
+		getWorkout:   getWorkout,
+		startWorkout: startWorkout,
 	}
 }
 
@@ -90,7 +93,7 @@ func (h *WorkoutHandler) CompleteSet(
 func (h *WorkoutHandler) GetWorkout(
 	ctx context.Context,
 	req *proto.GetWorkoutRequest,
-) (*proto.GetWorkoutResponse, error) {
+) (*proto.WorkoutFullData, error) {
 	workoutID, err := uuid.Parse(req.WorkoutId)
 	if err != nil {
 		return nil, status.Error(
@@ -115,4 +118,23 @@ func (h *WorkoutHandler) GetWorkout(
 	response := mapWorkoutView(*view)
 
 	return response, nil
+}
+
+func (h *WorkoutHandler) StartWorkout(
+	ctx context.Context,
+	req *proto.StartWorkoutRequest,
+) (*proto.WorkoutFullData, error) {
+	workout, err := h.startWorkout.Execute(
+		ctx,
+		application.StartWorkoutCommand{},
+	)
+
+	if err != nil {
+		return nil, status.Error(
+			codes.Internal,
+			err.Error(),
+		)
+	}
+
+	return mapWorkoutView(*workout), nil
 }

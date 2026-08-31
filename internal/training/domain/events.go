@@ -5,6 +5,15 @@ import (
 	"uuid"
 )
 
+func newEventID() uuid.UUID {
+	return uuid.NewV7()
+}
+
+type Event interface {
+	EventID() uuid.UUID
+	OccurredAt() time.Time
+}
+
 type SetCompleted struct {
 	ID        uuid.UUID
 	WorkoutID uuid.UUID
@@ -13,21 +22,12 @@ type SetCompleted struct {
 	timestamp time.Time
 }
 
-type Event interface {
-	EventID() uuid.UUID
-	OccurredAt() time.Time
-}
-
 func (e SetCompleted) EventID() uuid.UUID {
 	return e.ID
 }
 
 func (e SetCompleted) OccurredAt() time.Time {
 	return e.timestamp
-}
-
-func newEventID() uuid.UUID {
-	return uuid.NewV7()
 }
 
 type WorkoutStarted struct {

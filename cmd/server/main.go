@@ -6,15 +6,12 @@ import (
 	"log/slog"
 	"net"
 	"os"
-	"time"
-	"uuid"
 
 	proto "github.com/Pengu1no/fitness/api/proto/gen"
 	grpcAdapter "github.com/Pengu1no/fitness/internal/adapters/inbound/grpc"
 	"github.com/Pengu1no/fitness/internal/adapters/outbound/inmemory"
 	"github.com/Pengu1no/fitness/internal/observability"
 	"github.com/Pengu1no/fitness/internal/training/application"
-	"github.com/Pengu1no/fitness/internal/training/domain"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/reflection"
@@ -55,24 +52,12 @@ func main() {
 
 	completeSet := application.NewCompleteSetUseCase(repo, publisher)
 	getWorkout := application.NewGetWorkoutUseCase(viewRepo)
-
-	workoutID := uuid.NewV7()
-
-	workout := domain.NewWorkout(workoutID, time.Now())
-	events := workout.PendingEvents()
-
-	if err := repo.Save(context.Background(), workout); err != nil {
-		log.Fatal(err)
-	}
-	if err := publisher.Publish(context.Background(), events); err != nil {
-		log.Fatal(err)
-	}
-
-	slog.Info("test workout created", "workout_id", workoutID.String())
+	startWorkout := application.NewStartWorkoutUseCase(repo, viewRepo, publisher)
 
 	handler := grpcAdapter.NewWorkoutHandler(
 		completeSet,
 		getWorkout,
+		startWorkout,
 	)
 	server := grpc.NewServer(
 		grpc.StatsHandler(otelgrpc.NewServerHandler()),
