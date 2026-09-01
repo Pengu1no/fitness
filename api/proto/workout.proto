@@ -56,7 +56,9 @@ message SetView {
   int64 completed_at = 6;
 }
 
-message StartWorkoutRequest {}
+message StartWorkoutRequest {
+  string command_id = 1;
+}
 
 message FinishWorkoutRequest {
   string workout_id = 1;

@@ -49,12 +49,13 @@ func main() {
 	viewRepo := inmemory.NewWorkoutViewRepository()
 	projection := application.NewWorkoutProjection(viewRepo)
 	publisher := inmemory.NewEventPublisher(projection)
+	deduplication := inmemory.NewDeduplicationStore()
 
-	completeSet := application.NewCompleteSetUseCase(repo, publisher)
+	completeSet := application.NewCompleteSetUseCase(repo, publisher, deduplication)
 	getWorkout := application.NewGetWorkoutUseCase(viewRepo)
-	startWorkout := application.NewStartWorkoutUseCase(repo, viewRepo, publisher)
+	startWorkout := application.NewStartWorkoutUseCase(repo, viewRepo, publisher, deduplication)
 	finishWorkout := application.NewFinishWorkoutUseCase(repo, viewRepo, publisher)
-	correctSet := application.NewCorrectSetUseCase(repo, viewRepo, publisher)
+	correctSet := application.NewCorrectSetUseCase(repo, viewRepo, publisher, deduplication)
 
 	handler := grpcAdapter.NewWorkoutHandler(
 		completeSet,

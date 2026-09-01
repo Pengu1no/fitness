@@ -18,6 +18,7 @@ func TestWorkoutRepository_RebuildFromEvents(t *testing.T) {
 	viewRepo := inmemory.NewWorkoutViewRepository()
 	projection := application.NewWorkoutProjection(viewRepo)
 	publisher := inmemory.NewEventPublisher(projection)
+	deduplication := inmemory.NewDeduplicationStore()
 
 	workoutID := uuid.NewV7()
 
@@ -30,7 +31,7 @@ func TestWorkoutRepository_RebuildFromEvents(t *testing.T) {
 		t.Fatalf("save workout: %v\n", err)
 	}
 
-	uc := application.NewCompleteSetUseCase(repo, publisher)
+	uc := application.NewCompleteSetUseCase(repo, publisher, deduplication)
 
 	exerciseID := uuid.NewV7()
 	if err := uc.Execute(ctx, application.CompleteSetCommand{

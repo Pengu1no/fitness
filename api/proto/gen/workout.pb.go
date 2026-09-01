@@ -440,6 +440,7 @@ func (x *SetView) GetCompletedAt() int64 {
 
 type StartWorkoutRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
+	CommandId     string                 `protobuf:"bytes,1,opt,name=command_id,json=commandId,proto3" json:"command_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -472,6 +473,13 @@ func (x *StartWorkoutRequest) ProtoReflect() protoreflect.Message {
 // Deprecated: Use StartWorkoutRequest.ProtoReflect.Descriptor instead.
 func (*StartWorkoutRequest) Descriptor() ([]byte, []int) {
 	return file_workout_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *StartWorkoutRequest) GetCommandId() string {
+	if x != nil {
+		return x.CommandId
+	}
+	return ""
 }
 
 type FinishWorkoutRequest struct {
@@ -694,8 +702,10 @@ const file_workout_proto_rawDesc = "" +
 	"\x04load\x18\x04 \x01(\v2\x1b.fitness.training.v1.WeightR\x04load\x12\x15\n" +
 	"\x03rir\x18\x05 \x01(\x05H\x00R\x03rir\x88\x01\x01\x12!\n" +
 	"\fcompleted_at\x18\x06 \x01(\x03R\vcompletedAtB\x06\n" +
-	"\x04_rir\"\x15\n" +
-	"\x13StartWorkoutRequest\"5\n" +
+	"\x04_rir\"4\n" +
+	"\x13StartWorkoutRequest\x12\x1d\n" +
+	"\n" +
+	"command_id\x18\x01 \x01(\tR\tcommandId\"5\n" +
 	"\x14FinishWorkoutRequest\x12\x1d\n" +
 	"\n" +
 	"workout_id\x18\x01 \x01(\tR\tworkoutId\"/\n" +

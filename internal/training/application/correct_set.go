@@ -2,6 +2,7 @@ package application
 
 import (
 	"context"
+	"errors"
 	"time"
 	"uuid"
 
@@ -25,6 +26,7 @@ type CorrectSetUseCase struct {
 	workoutRepo     WorkoutRepository
 	workoutViewRepo WorkoutViewRepository
 	publisher       EventPublisher
+	deduplication   DeduplicationStore
 
 	clock func() time.Time
 }
@@ -33,11 +35,13 @@ func NewCorrectSetUseCase(
 	workoutRepo WorkoutRepository,
 	workoutViewRepo WorkoutViewRepository,
 	publisher EventPublisher,
+	deduplication DeduplicationStore,
 ) *CorrectSetUseCase {
 	return &CorrectSetUseCase{
 		workoutRepo:     workoutRepo,
 		workoutViewRepo: workoutViewRepo,
 		publisher:       publisher,
+		deduplication:   deduplication,
 		clock:           time.Now,
 	}
 }
@@ -56,8 +60,14 @@ func (uc *CorrectSetUseCase) Execute(
 	)
 	defer span.End()
 
+	if err := uc.deduplication.TryAcquire(ctx, cmd.CommandID); err != nil {
+		return nil, err
+	}
+
 	workout, err := uc.workoutRepo.Get(ctx, cmd.WorkoutID)
 	if err != nil {
+		e := uc.deduplication.Fail(ctx, cmd.CommandID)
+		err = errors.Join(err, e)
 		return nil, err
 	}
 
@@ -69,15 +79,25 @@ func (uc *CorrectSetUseCase) Execute(
 		cmd.RIR,
 		uc.clock(),
 	); err != nil {
+		e := uc.deduplication.Fail(ctx, cmd.CommandID)
+		err = errors.Join(err, e)
 		return nil, err
 	}
 
 	events := workout.PendingEvents()
 
 	if err := uc.workoutRepo.Save(ctx, workout); err != nil {
+		e := uc.deduplication.Fail(ctx, cmd.CommandID)
+		err = errors.Join(err, e)
 		return nil, err
 	}
 	if err := uc.publisher.Publish(ctx, events); err != nil {
+		e := uc.deduplication.Fail(ctx, cmd.CommandID)
+		err = errors.Join(err, e)
+		return nil, err
+	}
+
+	if err := uc.deduplication.Complete(ctx, cmd.CommandID); err != nil {
 		return nil, err
 	}
 

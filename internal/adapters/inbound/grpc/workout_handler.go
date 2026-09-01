@@ -128,9 +128,19 @@ func (h *WorkoutHandler) StartWorkout(
 	ctx context.Context,
 	req *proto.StartWorkoutRequest,
 ) (*proto.WorkoutFullData, error) {
+	cmdID, err := uuid.Parse(req.CommandId)
+	if err != nil {
+		return nil, status.Error(
+			codes.InvalidArgument,
+			"invalid command_id",
+		)
+	}
+
 	workout, err := h.startWorkout.Execute(
 		ctx,
-		application.StartWorkoutCommand{},
+		application.StartWorkoutCommand{
+			CommandID: cmdID,
+		},
 	)
 
 	if err != nil {
