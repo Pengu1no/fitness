@@ -7,12 +7,12 @@ import (
 )
 
 type WorkoutProjection struct {
-	views WorkoutViewRepository
+	viewRepo WorkoutViewRepository
 }
 
-func NewWorkoutProjection(views WorkoutViewRepository) *WorkoutProjection {
+func NewWorkoutProjection(viewRepo WorkoutViewRepository) *WorkoutProjection {
 	return &WorkoutProjection{
-		views: views,
+		viewRepo: viewRepo,
 	}
 }
 
@@ -39,31 +39,18 @@ func (p *WorkoutProjection) handleWorkoutStarted(
 	ctx context.Context,
 	event domain.WorkoutStarted,
 ) error {
-	view := &WorkoutView{
+	return p.viewRepo.Create(ctx, WorkoutView{
 		ID:        event.WorkoutID,
 		StartedAt: event.OccurredAt(),
 		Sets:      make([]SetView, 0),
-	}
-
-	return p.views.Save(
-		ctx,
-		view,
-	)
+	})
 }
 
 func (p *WorkoutProjection) handleSetCompleted(
 	ctx context.Context,
 	event domain.SetCompleted,
 ) error {
-	view, err := p.views.Get(
-		ctx,
-		event.WorkoutID,
-	)
-	if err != nil {
-		return err
-	}
-
-	view.Sets = append(view.Sets, SetView{
+	return p.viewRepo.AddSet(ctx, event.WorkoutID, SetView{
 		ID:          event.Set.ID,
 		ExerciseID:  event.Set.ExerciseID,
 		Repetitions: event.Set.Repetitions,
@@ -71,52 +58,18 @@ func (p *WorkoutProjection) handleSetCompleted(
 		RIR:         event.Set.RIR,
 		CompletedAt: event.Set.CompletedAt,
 	})
-
-	return p.views.Save(ctx, view)
 }
 
 func (p *WorkoutProjection) handleWorkoutFinished(
 	ctx context.Context,
 	event domain.WorkoutFinished,
 ) error {
-	view, err := p.views.Get(
-		ctx,
-		event.WorkoutID,
-	)
-	if err != nil {
-		return err
-	}
-
-	finishedAt := event.OccurredAt()
-	view.FinishedAt = &finishedAt
-
-	return p.views.Save(ctx, view)
+	return p.viewRepo.Finish(ctx, event.WorkoutID, event.OccurredAt())
 }
 
 func (p *WorkoutProjection) handleSetCorrected(
 	ctx context.Context,
 	event domain.SetCorrected,
 ) error {
-	view, err := p.views.Get(
-		ctx,
-		event.WorkoutID,
-	)
-	if err != nil {
-		return err
-	}
-
-	for i := range view.Sets {
-		if view.Sets[i].ID != event.SetID {
-			continue
-		}
-
-		view.Sets[i].ExerciseID = event.Changes.ExerciseID.GetOrFallback(view.Sets[i].ExerciseID)
-		view.Sets[i].Repetitions = event.Changes.Repetitions.GetOrFallback(view.Sets[i].Repetitions)
-		view.Sets[i].LoadKilos = event.Changes.Load.GetOrFallback(view.Sets[i].LoadKilos)
-		view.Sets[i].RIR = event.Changes.RIR.GetOrFallback(view.Sets[i].RIR)
-
-		break
-	}
-
-	return p.views.Save(ctx, view)
+	return p.viewRepo.CorrectSet(ctx, event.WorkoutID, event.SetID, event.Changes)
 }

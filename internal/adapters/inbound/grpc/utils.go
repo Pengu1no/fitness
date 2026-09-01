@@ -48,7 +48,8 @@ func mapWorkoutView(view application.WorkoutView) *proto.WorkoutFullData {
 				Value: s.LoadKilos,
 				Unit:  proto.WeightUnit_WEIGHT_UNIT_KG,
 			},
-			Rir: rir,
+			Rir:         rir,
+			CompletedAt: s.CompletedAt.UTC().UnixMilli(),
 		})
 	}
 
