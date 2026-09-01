@@ -68,7 +68,7 @@ func (h *WorkoutHandler) CompleteSet(
 
 	load, err := toDomainWeight(req.Weight)
 	if err != nil {
-		return nil, status.Error(codes.InvalidArgument, err.Error())
+		return nil, toStatusError(err)
 	}
 
 	var rir *int
@@ -91,7 +91,7 @@ func (h *WorkoutHandler) CompleteSet(
 	)
 
 	if err != nil {
-		return nil, status.Error(codes.Internal, err.Error())
+		return nil, toStatusError(err)
 	}
 
 	return &proto.CompleteSetResponse{}, nil
@@ -116,10 +116,7 @@ func (h *WorkoutHandler) GetWorkout(
 		},
 	)
 	if err != nil {
-		return nil, status.Error(
-			codes.Internal,
-			err.Error(),
-		)
+		return nil, toStatusError(err)
 	}
 
 	response := mapWorkoutView(*view)
@@ -137,10 +134,7 @@ func (h *WorkoutHandler) StartWorkout(
 	)
 
 	if err != nil {
-		return nil, status.Error(
-			codes.Internal,
-			err.Error(),
-		)
+		return nil, toStatusError(err)
 	}
 
 	return mapWorkoutView(*workout), nil
@@ -166,10 +160,7 @@ func (h *WorkoutHandler) FinishWorkout(
 	)
 
 	if err != nil {
-		return nil, status.Error(
-			codes.Internal,
-			err.Error(),
-		)
+		return nil, toStatusError(err)
 	}
 
 	return mapWorkoutView(*workout), nil
@@ -263,10 +254,7 @@ func (h *WorkoutHandler) CorrectSet(
 	)
 
 	if err != nil {
-		return nil, status.Error(
-			codes.Internal,
-			err.Error(),
-		)
+		return nil, toStatusError(err)
 	}
 
 	return mapWorkoutView(*workout), nil
