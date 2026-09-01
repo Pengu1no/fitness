@@ -66,7 +66,7 @@ func (h *WorkoutHandler) CompleteSet(
 		)
 	}
 
-	load, err := toDomainWeight(req.Weight)
+	load, err := toDomainWeight(req.Load)
 	if err != nil {
 		return nil, toStatusError(err)
 	}

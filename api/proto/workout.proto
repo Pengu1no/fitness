@@ -18,7 +18,7 @@ message CompleteSetRequest {
   string exercise_id = 3;
 
   int32 repetitions = 4;
-  Weight weight = 5;
+  Weight load = 5;
   optional int32 rir = 6;
 }
 

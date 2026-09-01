@@ -76,7 +76,7 @@ type CompleteSetRequest struct {
 	WorkoutId     string                 `protobuf:"bytes,2,opt,name=workout_id,json=workoutId,proto3" json:"workout_id,omitempty"`
 	ExerciseId    string                 `protobuf:"bytes,3,opt,name=exercise_id,json=exerciseId,proto3" json:"exercise_id,omitempty"`
 	Repetitions   int32                  `protobuf:"varint,4,opt,name=repetitions,proto3" json:"repetitions,omitempty"`
-	Weight        *Weight                `protobuf:"bytes,5,opt,name=weight,proto3" json:"weight,omitempty"`
+	Load          *Weight                `protobuf:"bytes,5,opt,name=load,proto3" json:"load,omitempty"`
 	Rir           *int32                 `protobuf:"varint,6,opt,name=rir,proto3,oneof" json:"rir,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -140,9 +140,9 @@ func (x *CompleteSetRequest) GetRepetitions() int32 {
 	return 0
 }
 
-func (x *CompleteSetRequest) GetWeight() *Weight {
+func (x *CompleteSetRequest) GetLoad() *Weight {
 	if x != nil {
-		return x.Weight
+		return x.Load
 	}
 	return nil
 }
@@ -666,7 +666,7 @@ var File_workout_proto protoreflect.FileDescriptor
 
 const file_workout_proto_rawDesc = "" +
 	"\n" +
-	"\rworkout.proto\x12\x13fitness.training.v1\"\xe9\x01\n" +
+	"\rworkout.proto\x12\x13fitness.training.v1\"\xe5\x01\n" +
 	"\x12CompleteSetRequest\x12\x1d\n" +
 	"\n" +
 	"command_id\x18\x01 \x01(\tR\tcommandId\x12\x1d\n" +
@@ -674,8 +674,8 @@ const file_workout_proto_rawDesc = "" +
 	"workout_id\x18\x02 \x01(\tR\tworkoutId\x12\x1f\n" +
 	"\vexercise_id\x18\x03 \x01(\tR\n" +
 	"exerciseId\x12 \n" +
-	"\vrepetitions\x18\x04 \x01(\x05R\vrepetitions\x123\n" +
-	"\x06weight\x18\x05 \x01(\v2\x1b.fitness.training.v1.WeightR\x06weight\x12\x15\n" +
+	"\vrepetitions\x18\x04 \x01(\x05R\vrepetitions\x12/\n" +
+	"\x04load\x18\x05 \x01(\v2\x1b.fitness.training.v1.WeightR\x04load\x12\x15\n" +
 	"\x03rir\x18\x06 \x01(\x05H\x00R\x03rir\x88\x01\x01B\x06\n" +
 	"\x04_rir\"S\n" +
 	"\x06Weight\x12\x14\n" +
@@ -769,7 +769,7 @@ var file_workout_proto_goTypes = []any{
 	(*CorrectSetRequest)(nil),    // 10: fitness.training.v1.CorrectSetRequest
 }
 var file_workout_proto_depIdxs = []int32{
-	2,  // 0: fitness.training.v1.CompleteSetRequest.weight:type_name -> fitness.training.v1.Weight
+	2,  // 0: fitness.training.v1.CompleteSetRequest.load:type_name -> fitness.training.v1.Weight
 	0,  // 1: fitness.training.v1.Weight.unit:type_name -> fitness.training.v1.WeightUnit
 	6,  // 2: fitness.training.v1.WorkoutFullData.sets:type_name -> fitness.training.v1.SetView
 	2,  // 3: fitness.training.v1.SetView.load:type_name -> fitness.training.v1.Weight
