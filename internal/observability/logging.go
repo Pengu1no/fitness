@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"os"
 
+	"github.com/Pengu1no/fitness/internal/config"
 	slogmulti "github.com/samber/slog-multi"
 	"go.opentelemetry.io/contrib/bridges/otelslog"
 	"go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploggrpc"
@@ -15,11 +16,18 @@ import (
 
 func InitLogging(
 	ctx context.Context,
+	settings config.ObservabilityConfig,
 ) (func(context.Context) error, error) {
+	logOptions := []otlploggrpc.Option{
+		otlploggrpc.WithEndpoint(settings.OTLP.Endpoint),
+	}
+	if settings.OTLP.Insecure {
+		logOptions = append(logOptions, otlploggrpc.WithInsecure())
+	}
+
 	exporter, err := otlploggrpc.New(
 		ctx,
-		otlploggrpc.WithEndpoint("localhost:4317"),
-		otlploggrpc.WithInsecure(),
+		logOptions...,
 	)
 	if err != nil {
 		return nil, err

@@ -3,6 +3,7 @@ package observability
 import (
 	"context"
 
+	"github.com/Pengu1no/fitness/internal/config"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc"
 	"go.opentelemetry.io/otel/sdk/resource"
@@ -10,11 +11,20 @@ import (
 	semconv "go.opentelemetry.io/otel/semconv/v1.37.0"
 )
 
-func InitTracing(ctx context.Context) (func(context.Context) error, error) {
+func InitTracing(
+	ctx context.Context,
+	settings config.ObservabilityConfig,
+) (func(context.Context) error, error) {
+	traceOptions := []otlptracegrpc.Option{
+		otlptracegrpc.WithEndpoint(settings.OTLP.Endpoint),
+	}
+	if settings.OTLP.Insecure {
+		traceOptions = append(traceOptions, otlptracegrpc.WithInsecure())
+	}
+
 	exporter, err := otlptracegrpc.New(
 		ctx,
-		otlptracegrpc.WithEndpoint("localhost:4317"),
-		otlptracegrpc.WithInsecure(),
+		traceOptions...,
 	)
 	if err != nil {
 		return nil, err
